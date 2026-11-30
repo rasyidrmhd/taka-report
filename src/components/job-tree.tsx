@@ -12,14 +12,22 @@ import { CATEGORIES, type Project, type TreeNode } from "@/types/domain";
 
 interface Props {
   projects: Project[];
+  hasDrafts: boolean;
   onNewProject: () => void;
+  onOpenDraft: () => void;
+  onOpenProject: (id: string) => void;
 }
 
-function AddMenu({ onNewProject }: { onNewProject: () => void }) {
+function AddMenu({
+  hasDrafts,
+  onNewProject,
+  onOpenDraft,
+}: Pick<Props, "hasDrafts" | "onNewProject" | "onOpenDraft">) {
   return (
     <Menu.Root
       onSelect={(d) => {
         if (d.value === "new-project") onNewProject();
+        if (d.value === "open-draft") onOpenDraft();
       }}
       positioning={{ placement: "bottom-end" }}
     >
@@ -32,8 +40,7 @@ function AddMenu({ onNewProject }: { onNewProject: () => void }) {
         <Menu.Positioner>
           <Menu.Content>
             <Menu.Item value="new-project">New Project</Menu.Item>
-            {/* TODO: wire up when drafts exist */}
-            <Menu.Item value="open-draft" disabled>
+            <Menu.Item value="open-draft" disabled={!hasDrafts}>
               Open Draft
             </Menu.Item>
           </Menu.Content>
@@ -43,7 +50,13 @@ function AddMenu({ onNewProject }: { onNewProject: () => void }) {
   );
 }
 
-export default function JobTree({ projects, onNewProject }: Props) {
+export default function JobTree({
+  projects,
+  hasDrafts,
+  onNewProject,
+  onOpenDraft,
+  onOpenProject,
+}: Props) {
   const collection = useMemo(() => {
     const rootNode: TreeNode = {
       id: "ROOT",
@@ -85,7 +98,11 @@ export default function JobTree({ projects, onNewProject }: Props) {
                     <LuFolder />
                     <TreeView.BranchText>{node.name}</TreeView.BranchText>
                   </TreeView.BranchControl>
-                  <AddMenu onNewProject={onNewProject} />
+                  <AddMenu
+                    hasDrafts={hasDrafts}
+                    onNewProject={onNewProject}
+                    onOpenDraft={onOpenDraft}
+                  />
                 </Flex>
               ) : (
                 <TreeView.BranchControl>
@@ -94,7 +111,10 @@ export default function JobTree({ projects, onNewProject }: Props) {
                 </TreeView.BranchControl>
               )
             ) : (
-              <TreeView.Item>
+              <TreeView.Item
+                cursor="pointer"
+                onClick={() => onOpenProject(node.id)}
+              >
                 <LuFile />
                 <TreeView.ItemText>{node.name}</TreeView.ItemText>
               </TreeView.Item>
